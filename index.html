@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5ed"><meta name="description" content="紙に描いたキャラクターが立体になって、小さな港町を歩きます。">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><title>えのまち｜紙の絵で歩く港町</title>
+<script defer src="vendor/three.min.js"></script><script defer src="paper.js"></script><script defer src="library.js"></script><script defer src="town-edits.js"></script><script defer src="world.js"></script><script defer src="app.js"></script>
+</head>
+<body data-stage="home">
+<header><div class="top"><div class="brand"><img src="icon.svg" width="46" height="46" alt=""><span>えのまち</span></div><span class="brand-sub">手描きの3Dアトリエ</span><button class="quiet" id="library">保存したキャラ</button><button class="quiet help" id="help"><span aria-hidden="true">?</span> 遊び方</button></div></header>
+<main><div class="layout">
+<section id="stageBox" class="stage" aria-label="港町"><canvas id="townCanvas" tabindex="-1" aria-label="手描きキャラクターが歩く三次元の港町"></canvas>
+<div class="place"><span class="pin" aria-hidden="true">⌖</span> 潮見町</div>
+<div id="homeHero" class="hero-copy"><h1>描いた子と、<br>港町を歩こう。</h1><button id="add" class="primary"><b aria-hidden="true">＋</b> キャラを追加</button></div>
+<div id="playHud" hidden><div id="toast" role="status" hidden></div><button id="action" class="primary" hidden></button></div>
+<div id="renderError" class="warning scene-error" role="alert" hidden></div>
+</section>
+<aside id="homeSide" class="side"><h2>サンプルで遊ぶ</h2><p>好きな絵を選んで、立体にしてみよう。</p>
+<button class="sample-card" data-sample="bird"><span class="paper-card bird"><canvas class="sample-img" data-art="bird" width="200" height="130" aria-hidden="true"></canvas></span><span class="sample-label">マフラーのとり <i aria-hidden="true">↗</i></span></button>
+<button class="sample-card" data-sample="cat"><span class="paper-card cat"><canvas class="sample-img" data-art="cat" width="200" height="130" aria-hidden="true"></canvas></span><span class="sample-label">しましまのねこ <i aria-hidden="true">↗</i></span></button>
+</aside>
+<aside id="playSide" class="side" hidden><h2>街を変える</h2><div class="chips sky"><button id="day">昼</button><button id="night">夜</button><button id="clear">晴れ</button><button id="snow">雪</button></div><form id="wishForm"><label for="worldWish">街へのひとこと</label><div class="wish-row"><input id="worldWish" maxlength="48" placeholder="雪を降らせたい" autocomplete="off"><button id="applyWish" aria-label="希望を反映">→</button></div><small id="wishResult" role="status">対応する言葉は昼・夜・晴れ・雪です。</small></form>
+<button id="requestTown" class="request-button">✎ 当日のお願い</button><h3>港の寄り道</h3><ul class="stops"><li data-stop="bell">港の鐘</li><li data-stop="cafe">広場の喫茶店</li><li data-stop="light">岬の灯台</li></ul><button id="restyle" class="secondary">キャラを見直す</button><button id="saveCharacter" class="secondary">このキャラをこのPCに保存</button><button id="reset" class="quiet">次の人に交代</button></aside>
+</div>
+<div id="homeFoot" class="foot"><span class="lock" aria-hidden="true">◇</span><span>絵はこの端末の中で立体になります。カメラを使うときは紙だけを映してください。</span></div>
+<section id="controls" aria-label="街での操作" hidden><div class="input-line"><span><kbd>↑↓←→</kbd> 歩く</span><span><kbd>Q</kbd><kbd>E</kbd> 視点</span><span><kbd>Space</kbd> 寄り道</span><span id="padStatus">ゲームパッド対応</span></div>
+<div class="pads"><div class="walkpad"><button data-control="up" aria-label="前へ歩く">↑</button><button data-control="left" aria-label="左へ歩く">←</button><button data-control="down" aria-label="後ろへ歩く">↓</button><button data-control="right" aria-label="右へ歩く">→</button></div><div class="lookpad"><button data-control="turnLeft" aria-label="視点を左へ">↶</button><button data-control="turnRight" aria-label="視点を右へ">↷</button></div></div>
+</section>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet-head"><div><p id="stepLabel"></p><h2 id="sheetTitle"></h2></div><button class="close" id="close" aria-label="閉じる">×</button></div>
+<div id="message" class="warning" role="alert" hidden></div>
+<section data-pane="source"><p>紙に描いた絵をひとつ取り込みます。</p><div class="source-grid"><button id="cameraStart" class="source-choice"><span aria-hidden="true">▣</span><strong>カメラで撮る</strong><small>紙だけを枠に入れる</small></button><button id="pickFile" class="source-choice"><span aria-hidden="true">▧</span><strong>画像を選ぶ</strong><small>スマホの写真も使えます</small></button></div>
+<button id="sampleStart" class="link-button">サンプルから選ぶ ↓</button><div class="source-samples"><button id="sampleBird" data-sample="bird"><canvas data-art="bird" width="120" height="90" aria-hidden="true"></canvas>マフラーのとり</button><button id="sampleCat" data-sample="cat"><canvas data-art="cat" width="120" height="90" aria-hidden="true"></canvas>しましまのねこ</button></div></section>
+<section data-pane="camera" hidden><p>紙を内側の枠に合わせてください。枠の中を撮ったらカメラが止まります。</p><div class="viewfinder"><video id="live" muted playsinline autoplay></video><div class="camera-frame"></div></div><p id="camNote" role="status"></p><div class="actions"><button class="secondary" data-back="source">戻る</button><button id="takePhoto" class="primary" disabled>紙を撮る</button></div></section>
+<section data-pane="crop" hidden><p>紙の四隅に合わせて枠を動かします。取り込む絵はひとつです。</p><div id="cropBox"><canvas id="cropCanvas" aria-label="取り込む範囲。四隅または枠の中をドラッグ"></canvas></div>
+<details id="cropDetails"><summary>切り取り範囲を微調整</summary><div id="sliders"></div><button class="link-button" id="allPaper">画像全体を使う</button></details>
+<div class="actions"><button class="secondary" data-back="source">選び直す</button><button id="cropNext" class="primary">この範囲で立体にする</button></div></section>
+<section data-pane="preview" hidden><p>絵の輪郭に厚みをつけました。左右に回して見てみよう。</p><div class="preview-body"><div class="model-view"><canvas id="previewCanvas" aria-label="絵からつくった立体のプレビュー"></canvas><div class="rotate"><button id="tryMotion">動きを見る</button><button id="spinL" aria-label="立体を左に回す">↶</button><button id="spinR" aria-label="立体を右に回す">↷</button></div></div>
+<div class="settings"><fieldset><legend>動き方</legend><div class="chips" id="types"><button id="type-two" data-type="two">二足</button><button id="type-four" data-type="four">四足</button><button id="type-free" data-type="free">自由</button></div><small id="typeHint"></small></fieldset>
+<fieldset><legend>何を変える？</legend><div class="chips" id="moods"><button id="mood-original" data-mood="original">元の絵</button><button id="mood-round" data-mood="round">丸く</button><button id="mood-lively" data-mood="lively">元気に</button><button id="mood-soft" data-mood="soft">やわらかい色</button></div><small id="moodHint"></small></fieldset></div></div>
+<details id="styleDetails"><summary>好きな作品の雰囲気から選ぶ</summary><label for="inspiration">作品名（任意）</label><div class="title-input"><input id="inspiration" maxlength="50" autocomplete="off" spellcheck="false" placeholder="作品のタイトル"><button id="suggestStyle" class="secondary">雰囲気を提案</button></div><small id="suggestion" role="status"></small></details>
+<div class="actions"><button id="previewBack" class="secondary">切り取りに戻る</button><button id="enterTown" class="primary">この子で街へ →</button></div></section>
+<section data-pane="reset" hidden><p>今の体験を終了します。未保存の絵と当日の配置は消えます。保存した絵は「保存したキャラ」から再開できます。</p><div class="actions"><button id="keepPlaying" class="secondary">遊び続ける</button><button id="confirmReset" class="primary">交代する</button></div></section>
+<section data-pane="save" hidden><p>切り抜いた絵、立体を作るデータ、動き・色・街の設定が、このブラウザに残ります。子どもの絵は、本人と保護者の両方が希望したときに保存してください。</p><label for="nickname">キャラのニックネーム（任意）</label><input id="nickname" maxlength="28" autocomplete="off" placeholder="本名は入れないでください"><div class="actions"><button class="secondary" data-dismiss>保存せず戻る</button><button class="primary" id="saveConfirm">このPCに保存する</button></div></section>
+<section data-pane="library" hidden><p>この端末の、同じブラウザに保存したキャラです。</p><div id="savedList"></div></section>
+<section data-pane="delete" hidden><p id="deleteText"></p><p>切り抜いた絵、立体を作るデータ、設定をまとめて消します。</p><div class="actions"><button class="secondary" id="keepSaved">戻る</button><button class="primary" id="deleteConfirm">このPCから削除</button></div></section>
+<section data-pane="request" hidden><p>司会と一緒に、街に足したいものを一文で。名前や個人情報は入れず、街のアイデアだけ書いてください。</p>
+<label for="townIdea">どんな街にしたい？</label><textarea id="townIdea" maxlength="120" rows="2" placeholder="水辺に夕焼け色の門を置きたい"></textarea>
+<button id="reviewIdea" class="secondary">司会と文面を確認</button><div id="handoff" hidden><label for="handText">既存のCodexチャットへ渡す文</label><textarea id="handText" readonly rows="4"></textarea><button id="copyIdea" class="secondary">お願いをコピー</button><small id="copyResult" role="status"></small></div>
+<hr><label for="proposal">Codexから返ってきた配置案</label><textarea id="proposal" rows="3" spellcheck="false" placeholder="司会がJSONを貼り付けます"></textarea>
+<button id="reviewPlan" class="secondary">配置案を確認</button><div id="planResult" role="status"></div>
+<div class="actions"><button id="undoPlan" class="quiet" disabled>元に戻す</button><button class="secondary" data-dismiss>街に戻る</button><button id="applyPlan" class="primary" hidden>確認した配置を反映</button></div>
+<small>手動で渡すのは確認した文章だけです。返事を待つ間も街で遊べます。</small></section>
+<section data-pane="help" hidden><p>紙に一体を大きく描いてください。机や手を外して切り取ると、色と輪郭が立体に残ります。</p><dl class="guide"><dt>キーボード</dt><dd>矢印・WASDで歩く、Q・Eで視点、Spaceで寄り道。</dd><dt>ゲームパッド</dt><dd>左スティック・十字キーで歩く、右スティックかLB・RBで視点、Aで寄り道。</dd><dt>画面ボタン</dt><dd>街の下の矢印で移動と視点変更。寄り道は近くに出るボタンを押します。</dd></dl><p>このアプリはCodexと制作しました。絵は端末内で切り抜いて立体にし、選んだ動きで揺らします。</p><div class="actions"><button id="helpDone" class="primary">閉じる</button></div></section>
+</dialog>
+<input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+<noscript>遊ぶにはJavaScriptを有効にしてください。</noscript>
+</body></html>
